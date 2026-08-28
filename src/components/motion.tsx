@@ -67,8 +67,10 @@ function scrambledOf(text: string) {
 
 export function useScrambler(text: string) {
   const reduced = useReducedMotion();
+  // Real text by default — the resting state is always readable.
   const [out, setOut] = useState(() => text);
   const frame = useRef(0);
+  const guard = useRef<number>(0);
 
   const run = useCallback(
     (duration = 560) => {
@@ -77,23 +79,35 @@ export function useScrambler(text: string) {
         return;
       }
       cancelAnimationFrame(frame.current);
+      window.clearTimeout(guard.current);
       const start = performance.now();
       const tick = (now: number) => {
         const p = Math.min(1, (now - start) / duration);
-        const revealed = Math.floor(p * text.length);
-        let s = text.slice(0, revealed);
-        for (let i = revealed; i < text.length; i++) {
-          s += text[i] === " " ? " " : randomGlyph();
+        if (p >= 1) {
+          setOut(text);
+          return;
         }
-        setOut(p >= 1 ? text : s);
-        if (p < 1) frame.current = requestAnimationFrame(tick);
+        const revealed = Math.floor(p * text.length);
+        setOut(text.slice(0, revealed) + scrambledOf(text.slice(revealed)));
+        frame.current = requestAnimationFrame(tick);
       };
       frame.current = requestAnimationFrame(tick);
+      // Failsafe: never rest on glitch glyphs.
+      guard.current = window.setTimeout(() => {
+        cancelAnimationFrame(frame.current);
+        setOut(text);
+      }, duration + 250);
     },
     [text, reduced],
   );
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      window.clearTimeout(guard.current);
+    },
+    [],
+  );
   return { out, run };
 }
 
@@ -106,7 +120,14 @@ interface ScrambleProps {
   style?: CSSProperties;
 }
 
-/** Decode-style text reveal. Signature motion — used on titles & system lines. */
+/**
+ * Decode-style text reveal. Signature motion — used on titles & system lines.
+ *
+ * Contract: the real text is the default AND the resting DOM content.
+ * The scramble is a transient overlay of the animation only; it is
+ * guaranteed to settle back to the real text (loop completion or failsafe),
+ * and is skipped entirely under prefers-reduced-motion.
+ */
 export function Scramble({
   text,
   className,
@@ -117,7 +138,8 @@ export function Scramble({
 }: ScrambleProps) {
   const reduced = useReducedMotion();
   const { ref, inView } = useInView<HTMLSpanElement>(0.1);
-  const [display, setDisplay] = useState(() => scrambledOf(text));
+  // Real text by default — a heading must never rest on glitch glyphs.
+  const [display, setDisplay] = useState(() => text);
   const frame = useRef(0);
   const started = useRef(false);
 
@@ -129,23 +151,35 @@ export function Scramble({
     const shouldStart = startOn === "mount" ? true : inView;
     if (!shouldStart || started.current) return;
     started.current = true;
+    let cancelled = false;
     const begin = performance.now() + delay;
     const tick = (now: number) => {
+      if (cancelled) return;
       if (now < begin) {
         frame.current = requestAnimationFrame(tick);
         return;
       }
       const p = Math.min(1, (now - begin) / duration);
-      const revealed = Math.floor(p * text.length);
-      let s = text.slice(0, revealed);
-      for (let i = revealed; i < text.length; i++) {
-        s += text[i] === " " ? " " : randomGlyph();
+      if (p >= 1) {
+        setDisplay(text);
+        return;
       }
-      setDisplay(p >= 1 ? text : s);
-      if (p < 1) frame.current = requestAnimationFrame(tick);
+      const revealed = Math.floor(p * text.length);
+      setDisplay(text.slice(0, revealed) + scrambledOf(text.slice(revealed)));
+      frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame.current);
+    // Failsafe: never stay scrambled past the animation window.
+    const guard = window.setTimeout(() => {
+      cancelled = true;
+      cancelAnimationFrame(frame.current);
+      setDisplay(text);
+    }, delay + duration + 250);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame.current);
+      window.clearTimeout(guard);
+    };
   }, [inView, reduced, text, delay, duration, startOn]);
 
   return (

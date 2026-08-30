@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link } from "../lib/router";
 import { Scramble } from "../components/motion";
 import { ArrowIcon } from "../components/ui";

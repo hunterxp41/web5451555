@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { RouterProvider, useRouter } from "./lib/router";
 import { PRODUCTS } from "./lib/data";
 import { useReducedMotion, Scramble } from "./components/motion";

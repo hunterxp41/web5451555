@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "../lib/router";
 import { PRODUCTS, RESEARCH, SERVICES } from "../lib/data";
 import { Reveal, Scramble } from "../components/motion";

@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link } from "../lib/router";
 import { PRODUCTS } from "../lib/data";
 import { Reveal, Scramble } from "../components/motion";

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import React, { type CSSProperties } from "react";
 import { FOUNDER, FOUNDER_EMAIL, SOCIALS } from "../lib/data";
 import { Reveal, Scramble } from "../components/motion";
 import { ExternalLink, PageEnd } from "../components/ui";

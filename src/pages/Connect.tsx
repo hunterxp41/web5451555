@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import React, { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "../lib/router";
 import { CONTACT_EMAIL, CONTACT_PATHS } from "../lib/data";
 import { Reveal, Scramble } from "../components/motion";

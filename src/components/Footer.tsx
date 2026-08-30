@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link } from "../lib/router";
 import { CONTACT_EMAIL, FOUNDER_EMAIL, SOCIALS } from "../lib/data";
 import { ExternalLink, Mark } from "./ui";

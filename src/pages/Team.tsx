@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link } from "../lib/router";
 import { ROLES } from "../lib/data";
 import { Reveal } from "../components/motion";

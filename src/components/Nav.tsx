@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useRouter } from "../lib/router";
 import { NAV, SOCIALS, CONTACT_EMAIL } from "../lib/data";
 import { Mark, ExternalLink, ExtIcon } from "./ui";
